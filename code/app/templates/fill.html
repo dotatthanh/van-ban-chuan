@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ template.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/vendor/quill/quill.snow.css">{% endblock %}
+
+{% macro control(item, attrs) %}
+  {% if item.type == 'select' %}
+    <select {{ attrs }}>
+      <option value="">— Chọn —</option>
+      {% for o in item.options %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+    </select>
+  {% elif item.type == 'date' %}
+    <input type="date" min="1900-01-01" max="2200-12-31" {{ attrs }}>
+  {% elif item.type == 'number' %}
+    <input type="text" inputmode="decimal" autocomplete="off" {{ attrs }}>
+  {% else %}
+    <input type="text" maxlength="2000" autocomplete="off" {{ attrs }}>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<p><a href="/">← Danh sách mẫu</a></p>
+<h1>{{ template.name }}</h1>
+<p class="muted">
+  <span class="tag {{ template.block }}">{{ BLOCKS[template.block] }}</span>
+  <span class="tag">{{ template.doc_type }}</span> {{ template.note }}
+</p>
+
+<form id="fill" class="panel" action="/mau/{{ template.id }}/tao" method="post" novalidate>
+  {% for f in template.fields %}
+    <div class="field" data-key="{{ f.name }}" data-name="{{ f.name }}" data-type="{{ f.type }}">
+      <label {% if f.type not in ('richtext', 'table') %}for="f-{{ f.name }}"{% endif %}>
+        {{ f.label }}{% if f.required %} <b class="req" title="Bắt buộc">*</b>{% endif %}
+      </label>
+
+      {% if f.type == 'richtext' %}
+        <div class="editor" data-label="{{ f.label }}"></div>
+        <p class="hint">Chỉ dùng in đậm, in nghiêng, gạch đầu dòng. Phông chữ và căn lề theo mẫu.</p>
+
+      {% elif f.type == 'table' %}
+        <div class="table-wrap">
+          <table class="rows">
+            <thead>
+              <tr>
+                <th class="stt">TT</th>
+                {% for c in f.columns if c.name != AUTO_NUMBER_COLUMN %}
+                  <th>{{ c.label }}{% if c.required %} <b class="req">*</b>{% endif %}</th>
+                {% endfor %}
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <template>
+          <tr>
+            <td class="stt"></td>
+            {% for c in f.columns if c.name != AUTO_NUMBER_COLUMN %}
+              <td data-column="{{ c.name }}">{{ control(c, ('aria-label="%s"'|safe) % c.label) }}</td>
+            {% endfor %}
+            <td><button type="button" class="remove" title="Bỏ dòng này">✕</button></td>
+          </tr>
+        </template>
+        <button type="button" class="add secondary">+ Thêm dòng</button>
+
+      {% else %}
+        {{ control(f, ('id="f-%s"'|safe) % f.name) }}
+      {% endif %}
+      <p class="error" hidden></p>
+    </div>
+  {% endfor %}
+
+  <div class="actions">
+    <button type="submit">Tạo văn bản và tải về</button>
+    <span id="status" role="status"></span>
+  </div>
+  <p class="hint">Máy chủ không lưu nội dung đã điền. Đóng trang là mất, hãy giữ file đã tải về.</p>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/vendor/quill/quill.js"></script>
+<script src="/static/fill.js?v={{ VERSION }}"></script>
+{% endblock %}

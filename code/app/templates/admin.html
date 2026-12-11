@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row-between">
+  <h1>Quản lý mẫu</h1>
+  <a class="button" href="/admin/mau/moi">+ Tải mẫu mới</a>
+</div>
+
+{% if items %}
+<div class="table-wrap">
+<table class="list">
+  <thead><tr><th>Tên mẫu</th><th>Khối</th><th>Loại</th><th>Mảng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+  <tbody>
+  {% for t in items %}
+    <tr>
+      <td><a href="/admin/mau/{{ t.id }}">{{ t.name }}</a>{% if t.note %}<small>{{ t.note }}</small>{% endif %}</td>
+      <td><span class="tag {{ t.block }}">{{ BLOCKS[t.block] }}</span></td>
+      <td>{{ t.doc_type }}</td>
+      <td>{% for a in t.areas %}<span class="tag">{{ a }}</span> {% else %}<span class="muted">—</span>{% endfor %}</td>
+      <td>
+        {% if t.status == 'active' %}<span class="tag ok">Đang dùng</span>
+        {% elif t.configured %}<span class="tag">Đang ẩn</span>
+        {% else %}<span class="tag warn">Chờ cấu hình</span>{% endif %}
+      </td>
+      <td><div class="buttons">
+        <a class="button secondary" href="/admin/mau/{{ t.id }}">Sửa</a>
+        <form method="post" action="/admin/mau/{{ t.id }}/an-hien">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="secondary">{{ 'Ẩn' if t.status == 'active' else 'Hiện' }}</button>
+        </form>
+        <a class="button secondary" href="/admin/mau/{{ t.id }}/tai-ve">Tải file gốc</a>
+        <form method="post" action="/admin/mau/{{ t.id }}/xoa" data-confirm="Xoá hẳn mẫu “{{ t.name }}”? Không khôi phục được.">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="danger">Xoá</button>
+        </form>
+      </div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Chưa có mẫu nào.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/admin.js?v={{ VERSION }}"></script>{% endblock %}

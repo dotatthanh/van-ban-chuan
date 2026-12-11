@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_meta.html" import meta with context %}
+
+{% macro field_row(item, key, label_prefix, choices) %}
+<tr>
+  <td><code>{{ label_prefix }}</code></td>
+  <td><input name="label__{{ key }}" value="{{ item.label }}" maxlength="200" aria-label="Nhãn"></td>
+  <td>
+    <select name="type__{{ key }}" aria-label="Kiểu" class="type-select">
+      {% for t in choices %}<option value="{{ t }}" {{ 'selected' if item.type == t }}>{{ TYPE_LABELS[t] }}</option>{% endfor %}
+    </select>
+    <textarea name="options__{{ key }}" rows="3" aria-label="Các lựa chọn" placeholder="Mỗi dòng một lựa chọn">{{ item.options|join('\n') }}</textarea>
+  </td>
+  <td class="center"><input type="checkbox" name="required__{{ key }}" {{ 'checked' if item.required }} aria-label="Bắt buộc"></td>
+</tr>
+{% endmacro %}
+
+{% block content %}
+<p><a href="/admin">← Quản lý mẫu</a></p>
+<h1>{{ template.name }}</h1>
+
+<form method="post" action="/admin/mau/{{ template.id }}" class="panel">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ meta(template, doc_types, area_options) }}
+
+  <h2>Các trường nhân viên sẽ điền</h2>
+  <div class="table-wrap">
+  <table class="list config">
+    <thead><tr><th>Ký hiệu</th><th>Nhãn hiển thị</th><th>Kiểu</th><th>Bắt buộc</th></tr></thead>
+    <tbody>
+    {% for f in template.fields %}
+      {% if f.type == 'table' %}
+        {{ field_row(f, f.name, f.name, ['table']) }}
+        {% for c in f.columns %}
+          {% if c.name == AUTO_NUMBER_COLUMN %}
+            <tr class="sub"><td><code>↳ {{ c.name }}</code></td><td colspan="3" class="muted">Tự đánh số thứ tự</td></tr>
+          {% else %}
+            {{ field_row(c, f.name ~ '.' ~ c.name, '↳ ' ~ c.name, COLUMN_TYPES) }}
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        {% set choices = ['text', 'number', 'date', 'select'] + (['richtext'] if f.standalone and not f.filtered else []) %}
+        {{ field_row(f, f.name, f.name, choices) }}
+      {% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">“Đoạn văn dài” chỉ chọn được khi ký hiệu đứng riêng một đoạn và không có bộ lọc.</p>
+
+  <label>Trạng thái
+    <select name="status">
+      <option value="active" {{ 'selected' if template.status == 'active' or not template.configured }}>Đang dùng — nhân viên thấy</option>
+      <option value="hidden" {{ 'selected' if template.status == 'hidden' and template.configured }}>Ẩn</option>
+    </select>
+  </label>
+  <div class="actions"><button>Lưu</button></div>
+</form>
+
+<form method="post" action="/admin/mau/{{ template.id }}/thay-file" enctype="multipart/form-data" class="panel">
+  <h2>Thay file mẫu</h2>
+  <p class="hint">Trường trùng tên giữ nguyên cấu hình. Sau khi thay, mẫu tạm ẩn đến khi bạn lưu lại.</p>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>File .docx mới <input type="file" name="file" accept=".docx" required></label>
+  <div class="actions">
+    <button class="secondary">Thay file</button>
+    <a href="/admin/mau/{{ template.id }}/tai-ve">Tải file đang dùng</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="/static/admin.js?v={{ VERSION }}"></script>{% endblock %}

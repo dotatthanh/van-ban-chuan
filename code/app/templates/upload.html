@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_meta.html" import meta with context %}
+{% block content %}
+<p><a href="/admin">← Quản lý mẫu</a></p>
+<h1>Tải mẫu mới</h1>
+<form method="post" action="/admin/mau/moi" enctype="multipart/form-data" class="panel">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ meta(values, doc_types, area_options) }}
+  <label>File mẫu Word (.docx) <input type="file" name="file" accept=".docx" required></label>
+  <div class="actions"><button>Tải lên và đọc mẫu</button></div>
+</form>
+
+<div class="panel help">
+  <h2>Cách đánh dấu chỗ cần điền trong Word</h2>
+  <ul>
+    <li>Gõ <code>{% raw %}{{ho_ten}}{% endraw %}</code> — tên không dấu, nối bằng gạch dưới.</li>
+    <li>Tự viết hoa: <code>{% raw %}{{trich_yeu|in_hoa}}{% endraw %}</code>; ngày dạng chữ: <code>{% raw %}{{ngay_ban_hanh|ngay_chu}}{% endraw %}</code>.</li>
+    <li>Đoạn văn dài: đặt <code>{% raw %}{{noi_dung}}{% endraw %}</code> <strong>riêng một đoạn</strong>, định dạng đoạn đó đúng thể thức.</li>
+    <li>Bảng thêm/bớt dòng: trong <strong>một dòng</strong> của bảng, gõ <code>{% raw %}{{bang_ds.stt}}{% endraw %}</code>, <code>{% raw %}{{bang_ds.ho_ten}}{% endraw %}</code>…</li>
+  </ul>
+</div>
+{% endblock %}

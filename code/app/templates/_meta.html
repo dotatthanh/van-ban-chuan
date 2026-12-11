@@ -1,0 +1,24 @@
+{% macro meta(values, doc_types, area_options) %}
+<label>Tên mẫu <input name="name" required maxlength="200" value="{{ values.name or '' }}" placeholder="vd. Công văn đề nghị"></label>
+<div class="grid2">
+  <label>Khối
+    <select name="block" required>
+      <option value="">— Chọn —</option>
+      {% for key, label in BLOCKS.items() %}
+        <option value="{{ key }}" {{ 'selected' if values.block == key }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Loại văn bản
+    <input name="doc_type" required maxlength="100" list="doc-types" value="{{ values.doc_type or '' }}" placeholder="Chọn hoặc gõ loại mới">
+    <datalist id="doc-types">{% for t in doc_types %}<option value="{{ t }}">{% endfor %}</datalist>
+  </label>
+</div>
+<fieldset class="checks">
+  <legend>Mảng công tác <span class="muted">(chọn được nhiều, có thể để trống)</span></legend>
+  {% for a in area_options %}
+    <label><input type="checkbox" name="areas" value="{{ a }}" {{ 'checked' if a in (values.areas or []) }}> {{ a }}</label>
+  {% endfor %}
+</fieldset>
+<label>Ghi chú <input name="note" maxlength="500" value="{{ values.note or '' }}" placeholder="vd. Theo yêu cầu Huyện uỷ, năm 2026"></label>
+{% endmacro %}

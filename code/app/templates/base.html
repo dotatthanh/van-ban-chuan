@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Soạn văn bản theo mẫu{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css?v={{ VERSION }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Soạn văn bản theo mẫu</a>
+    <nav>
+      <a href="/">Soạn văn bản</a>
+      {% if is_admin %}
+        <a href="/admin">Quản lý mẫu</a>
+        <a href="/admin/mat-khau">Đổi mật khẩu</a>
+        <form method="post" action="/admin/dang-xuat">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="link">Đăng xuất</button>
+        </form>
+      {% else %}
+        <a href="/admin/dang-nhap">Quản trị</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% if flash %}<p class="notice">{{ flash }}</p>{% endif %}
+    {% if error %}<p class="notice bad">{{ error }}</p>{% endif %}
+    {% if errors %}
+      <div class="notice bad">
+        <strong>Chưa lưu được:</strong>
+        <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

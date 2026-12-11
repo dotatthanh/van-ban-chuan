@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Chọn mẫu văn bản</h1>
+
+<div class="chips" role="group" aria-label="Khối">
+  <a href="/" class="{{ 'on' if not khoi }}">Tất cả</a>
+  {% for key, label in BLOCKS.items() %}
+    <a href="/?khoi={{ key }}" class="{{ 'on' if khoi == key }}">Văn bản {{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if areas %}
+<div class="chips small" role="group" aria-label="Mảng công tác">
+  <a href="/?khoi={{ khoi }}" class="{{ 'on' if not mang }}">Mọi mảng</a>
+  {% for a in areas %}
+    <a href="/?khoi={{ khoi }}&mang={{ a|urlencode }}" class="{{ 'on' if mang == a }}">{{ a }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if doc_types %}
+<div class="chips small" role="group" aria-label="Loại văn bản">
+  <a href="/?khoi={{ khoi }}&mang={{ mang|urlencode }}" class="{{ 'on' if not loai }}">Mọi loại</a>
+  {% for t in doc_types %}
+    <a href="/?khoi={{ khoi }}&mang={{ mang|urlencode }}&loai={{ t|urlencode }}" class="{{ 'on' if loai == t }}">{{ t }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if items %}
+<ul class="cards">
+  {% for t in items %}
+  <li>
+    <a href="/mau/{{ t.id }}">
+      <span class="tag {{ t.block }}">{{ BLOCKS[t.block] }}</span>
+      <span class="tag">{{ t.doc_type }}</span>
+      <strong>{{ t.name }}</strong>
+      {% if t.areas %}<small class="areas">Mảng: {{ t.areas|join(', ') }}</small>{% endif %}
+      {% if t.note %}<small>{{ t.note }}</small>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">Chưa có mẫu nào. Quản trị viên cần tải mẫu lên và đưa vào sử dụng.</p>
+{% endif %}
+{% endblock %}
